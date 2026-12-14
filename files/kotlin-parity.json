@@ -1,0 +1,44 @@
+{
+ "skipped": false,
+ "compiled": true,
+ "arabic": {
+  "cases": 1201,
+  "agree": 1201,
+  "bad": []
+ },
+ "phone": {
+  "cases": 3003,
+  "agree": 3003,
+  "bad": []
+ },
+ "email": {
+  "cases": 600,
+  "agree": 600,
+  "bad": []
+ },
+ "gate": {
+  "sequences": 400,
+  "sequencesAgree": 400,
+  "steps": 31800,
+  "stepsAgree": 31800,
+  "bad": []
+ },
+ "booth": {
+  "sequences": 312,
+  "sequencesAgree": 312,
+  "steps": 48956,
+  "stepsAgree": 48956,
+  "bad": []
+ },
+ "ingest": {
+  "cases": 3608,
+  "agree": 3608,
+  "bad": []
+ },
+ "faceindex": {
+  "queries": 160,
+  "agree": 160,
+  "indexes": 20,
+  "clearedToZero": 20
+ }
+}

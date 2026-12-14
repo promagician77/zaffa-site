@@ -1,0 +1,16 @@
+{
+  "name": "wedding_photos_ready",
+  "category": "UTILITY",
+  "components_ar": {
+    "header": "IMAGE",
+    "body": "صورك من حفل {{1}} جاهزة. عدد الصور: {{2}}. الرابط يعمل لمدة {{3}} يومًا.",
+    "button": "عرض الصور"
+  },
+  "components_en": {
+    "header": "IMAGE",
+    "body": "Your photos from {{1}} are ready. Photos: {{2}}. The link works for {{3}} days.",
+    "button": "View photos"
+  },
+  "button_url": "https://photos.example.com/g/{{1}}",
+  "note": "Submit both languages for approval in WhatsApp Manager before the first wedding."
+}

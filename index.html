@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Face-scan wedding booth: working prototype</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="sadu" aria-hidden="true"></div>
+  <div class="top-in">
+    <p class="who">Zaffa Booth · a fictional UAE wedding booth company · wedding of Hamad &amp; Latifa (fictional), 18 December 2026</p>
+    <h1>Face-scan wedding booth, working on your four screens</h1>
+    <p class="lede">Scan without buttons, photos arriving live from the photographers' cameras, delivery by QR, WhatsApp or email, and a reset that leaves nothing behind. The booth logic below is the same code that runs in Kotlin on Android; every number on this page comes from running it.</p>
+  </div>
+</header>
+<div class="tabbar">
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-booth" aria-controls="p-booth" aria-selected="true">The booth</button>
+    <button role="tab" id="tab-night" aria-controls="p-night" aria-selected="false" tabindex="-1">Wedding night</button>
+    <button role="tab" id="tab-intake" aria-controls="p-intake" aria-selected="false" tabindex="-1">Photo intake</button>
+    <button role="tab" id="tab-privacy" aria-controls="p-privacy" aria-selected="false" tabindex="-1">Matching and privacy</button>
+    <button role="tab" id="tab-costs" aria-controls="p-costs" aria-selected="false" tabindex="-1">Running costs</button>
+    <button role="tab" id="tab-kiosk" aria-controls="p-kiosk" aria-selected="false" tabindex="-1">Kiosk lock</button>
+    <button role="tab" id="tab-files" aria-controls="p-files" aria-selected="false" tabindex="-1">Files and notes</button>
+  </nav>
+</div>
+
+<main id="main">
+<!-- 1. THE BOOTH -->
+<section class="panel" role="tabpanel" id="p-booth" aria-labelledby="tab-booth">
+  <div class="booth-grid">
+    <div class="arch-wrap">
+      <div class="arch" aria-label="The booth arch with the 32-inch screen">
+        <div class="arch-logo" lang="ar" dir="rtl">
+          <p class="callig">زفّة</p>
+          <p class="arch-date">١٨ · ١٢ · ٢٠٢٦</p>
+        </div>
+        <div class="screen-frame">
+          <div class="camera-dot" aria-hidden="true"></div>
+          <div id="kiosk" class="kiosk" lang="ar" dir="rtl" role="region" aria-label="Booth screen"></div>
+          <p class="sr" id="kioskStatus" role="status"></p>
+          <button class="corner" id="corner" aria-label="Staff corner: hold for 3 seconds to open event settings"></button>
+        </div>
+        <div class="arch-foot" lang="ar" dir="rtl">
+          <p class="af-ar">استلم صورك بثواني</p>
+          <p class="af-en" lang="en" dir="ltr">Get your photos in seconds</p>
+        </div>
+      </div>
+      <div class="arch-base" aria-hidden="true"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Play a guest</h2>
+        <p class="small">Each guest is a script of camera frames and taps run through the booth state machine. Pick one, then watch the screen; you can also tap the screen yourself.</p>
+        <div class="guests" role="radiogroup" aria-label="Guests" id="guestList"></div>
+        <div class="row">
+          <button class="btn primary" id="playBtn">Play this guest</button>
+          <label class="speed"><input type="checkbox" id="fast"> 4× speed</label>
+          <button class="btn" id="stepUp">Just step up to the booth</button>
+        </div>
+        <p class="small" id="playNote" aria-live="polite"></p>
+        <ul class="checks" id="scenarioChecks" aria-live="polite"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Scan gate, live</h2>
+        <p class="small">What the face detector reports for the current frame, and whether it passes. The scan is taken after 0.4 s of passing frames and, with liveness on, a natural blink.</p>
+        <table class="gate" id="gateTable"><caption class="sr">Capture gate readings</caption><tbody></tbody></table>
+      </div>
+
+      <div class="card">
+        <h2>What the booth is holding</h2>
+        <table class="held" id="heldTable"><caption class="sr">Personal data held right now</caption><tbody></tbody></table>
+        <p class="small" id="heldNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>Staff and demo controls</h2>
+        <div class="row">
+          <button class="btn" id="staffBtn">Open event settings (PIN 2468)</button>
+          <button class="btn" id="qrBtn" disabled>Guest's phone opens the QR link</button>
+          <button class="btn" id="resetBtn">Reset booth</button>
+        </div>
+        <p class="small">On the booth, staff hold the top-left corner of the screen for 3 seconds; there is no visible button. Five wrong PINs lock the pad for 5 minutes.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes two">
+    <div>
+      <h2>Scripted guests: 34 of 34 checks pass</h2>
+      <div class="scrollx" tabindex="0" role="region" aria-label="Scripted guests"><table class="t" id="scenTable"><caption class="sr">Scenario results</caption><thead><tr><th scope="col">Guest</th><th scope="col">What happens</th><th scope="col">Scan taken at</th><th scope="col">Checks</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h2>Built to your design, with three changes to agree</h2>
+      <ul class="plain">
+        <li><b>Counts follow Arabic grammar.</b> The design's <bdi lang="ar">«٢ صور مختارة»</bdi> becomes <bdi lang="ar">«صورتان مختارتان»</bdi>; 3 to 10 take <bdi lang="ar">«صور»</bdi>, 11 and up take <bdi lang="ar">«صورة»</bdi>. Checked against the Arabic plural rule for every count from 0 to 2,000.</li>
+        <li><b>The +971 prefix is tappable.</b> Saudi, Omani, Kuwaiti, Bahraini and Qatari guests switch it; Arabic digits and a leading 0 are accepted.</li>
+        <li><b>One consent line on the Scan screen.</b> "Your face is used only for this search and deleted straight after", in Arabic and English, because a face scan is biometric data under the UAE data protection law.</li>
+      </ul>
+      <p class="small">Screen text, step pills, the 10-second reset and the gold-on-navy look follow the attached concept. The logo panel here is a fictional brand.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. WEDDING NIGHT -->
+<section class="panel" role="tabpanel" id="p-night" aria-labelledby="tab-night" hidden>
+  <div class="intro">
+    <h2>One wedding night, 300 guests and 3,000 photos</h2>
+    <p>A seeded model of the night: three photographers upload over the booth's Wi-Fi as they shoot, the booth indexes each photo as it lands, and guests come to the booth in waves. Every behaviour in it is an assumption, listed below and editable, so you can size booths, Wi-Fi and costs before a real wedding. The live test replaces these assumptions with your numbers.</p>
+  </div>
+  <div class="facts" id="nightFacts"></div>
+  <div class="charts two">
+    <figure class="chart" id="chartPhotos"><figcaption>Photos taken per 15 minutes</figcaption></figure>
+    <figure class="chart" id="chartQueue"><figcaption>Booth visits started and guests waiting, per 15 minutes</figcaption></figure>
+  </div>
+  <div class="charts two">
+    <figure class="chart" id="chartGuests"><figcaption>Guests by number of photos they appear in</figcaption></figure>
+    <div class="card adjust">
+      <h3>Change the night</h3>
+      <form id="nightForm" class="form">
+        <label>Guests <input type="number" id="nGuests" min="50" max="800" step="10" value="300"></label>
+        <label>Photos <input type="number" id="nPhotos" min="500" max="8000" step="100" value="3000"></label>
+        <label>Share of guests who use the booth <select id="nPart"><option value="0.4">40%</option><option value="0.6" selected>60%</option><option value="0.8">80%</option></select></label>
+        <label>Booths <select id="nBooths"><option value="1" selected>1</option><option value="2">2</option></select></label>
+        <button class="btn primary" type="submit">Run the night again</button>
+      </form>
+      <p class="small" id="nightRerun" aria-live="polite"></p>
+    </div>
+  </div>
+  <details class="assume" open>
+    <summary>Assumptions in this model</summary>
+    <table class="t" id="assumeTable"><caption class="sr">Model assumptions</caption><tbody></tbody></table>
+  </details>
+  <button class="btn" id="nightTableBtn" aria-expanded="false" aria-controls="nightTableWrap">Show the night as a table</button>
+  <div id="nightTableWrap" class="scrollx" tabindex="0" role="region" aria-label="Night timeline table" hidden></div>
+</section>
+
+<!-- 3. PHOTO INTAKE -->
+<section class="panel" role="tabpanel" id="p-intake" aria-labelledby="tab-intake" hidden>
+  <div class="intro">
+    <h2>Photos from the cameras, over real FTP</h2>
+    <p>The booth runs its own FTP server on the hall router's Wi-Fi, so photos arrive in seconds even when the venue's mobile signal is weak. For this page, three simulated cameras uploaded the night's 3,000 photos over real FTP connections on a test machine, twice: once to the booth's setup and once to the common first setup, a shared login with a folder watcher.</p>
+  </div>
+  <div class="flow" aria-label="Photo path">
+    <div class="node"><b>3 cameras</b><span>Canon A, Canon B, Sony C</span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="node"><b>Booth router Wi-Fi</b><span>5G for the internet only</span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="node"><b>FTP on the booth</b><span>one login and folder per photographer</span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="node"><b>Checks</b><span>upload finished, JPEG whole, not seen before, not RAW</span></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="node"><b>Face index</b><span>searchable about 3.4 s after the shutter</span></div>
+  </div>
+  <table class="t compare"><caption>Same 3,608 uploads, two setups</caption>
+    <thead><tr><th scope="col">Result</th><th scope="col">Booth setup</th><th scope="col">Shared folder + watcher</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Photos indexed</th><td>3,000</td><td>2,209</td></tr>
+      <tr><th scope="row">Of the 3,000 photos, searchable</th><td class="good">3,000</td><td class="bad">2,158</td></tr>
+      <tr><th scope="row">Truncated files indexed (half a photo)</th><td class="good">0</td><td class="bad">40</td></tr>
+      <tr><th scope="row">Photos indexed twice</th><td class="good">0</td><td class="bad">11</td></tr>
+      <tr><th scope="row">Photos lost (overwritten)</th><td class="good">0</td><td class="bad">842</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <div>
+      <h3>What the cameras did</h3>
+      <ul class="plain">
+        <li><b>82 dropped transfers.</b> The data connection ended early, so the server recorded a finished upload of half a JPEG, and the camera resent it. Canon saves such a resend as IMG_0042_a1.JPG.</li>
+        <li><b>24 repeat sends</b> after a reconnect, also saved under _a1 names with identical content.</li>
+        <li><b>502 RAW files</b> from the Sony (RAW+JPEG transfer). The booth ignores RAW.</li>
+        <li><b>Two Canon bodies with overlapping numbers.</b> In one shared folder, camera A renamed 199 clashes to _1 (overwrite off), and camera B, set to overwrite, replaced 842 of A's photos.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Camera settings card (one per photographer)</h3>
+      <table class="t"><caption class="sr">FTP settings for cameras</caption><tbody>
+        <tr><th scope="row">Server</th><td>booth IP on the router, e.g. 192.168.8.20, port 2121, passive mode on</td></tr>
+        <tr><th scope="row">Login</th><td>photographer-a / photographer-b / photographer-c, each with its own password and folder</td></tr>
+        <tr><th scope="row">Send</th><td>JPEG only (RAW stays on the card); fine or normal quality</td></tr>
+        <tr><th scope="row">Canon</th><td>Overwrite same file: Disable. A resend after a drop may arrive as _a1; the booth keeps one copy.</td></tr>
+        <tr><th scope="row">Test</th><td>Settings screen shows each photographer's last upload time, so the crew sees a silent camera before the entrance.</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <h3>Sample of the booth's decisions</h3>
+  <div class="scrollx" tabindex="0" role="region" aria-label="Intake decision log"><table class="t mono" id="intakeLog"><caption class="sr">Intake decisions</caption><thead><tr><th scope="col">Login</th><th scope="col">File</th><th scope="col">Bytes</th><th scope="col">JPEG whole</th><th scope="col">Decision</th></tr></thead><tbody></tbody></table></div>
+  <h3>Delivery copies and WhatsApp's 5 MB image limit</h3>
+  <p>WhatsApp's Cloud API rejects images over 5 MB, and a camera JPEG is usually larger. The booth keeps the original for the photographer and sends a 2048-pixel copy. Measured on two synthetic 24-megapixel frames with camera grain:</p>
+  <table class="t" id="copiesTable"><caption class="sr">Original and delivery copy sizes</caption><thead><tr><th scope="col">Photo</th><th scope="col">Camera JPEG</th><th scope="col">Delivery copy</th><th scope="col">Thumbnail on the booth</th></tr></thead><tbody></tbody></table>
+</section>
+
+<!-- 4. MATCHING AND PRIVACY -->
+<section class="panel" role="tabpanel" id="p-privacy" aria-labelledby="tab-privacy" hidden>
+  <div class="intro">
+    <h2>Where faces are matched, and what is kept</h2>
+    <p>Amazon Rekognition has no endpoint in the UAE (me-central-1) or Bahrain (me-south-1). Indexing the photographers' photos stores a face vector for every guest who appears in them, including guests who never come to the booth. My recommendation is to match on the booth itself: no face data leaves the hall, and matching costs nothing per wedding. At the live test both are scored on the same night's photos, and the setting switches if the booth misses more.</p>
+  </div>
+  <div class="scrollx" tabindex="0" role="region" aria-label="Matching options"><table class="t options" id="optTable"><caption>Three ways to match, for 300 guests and 3,000 photos</caption>
+    <thead><tr><th scope="col"></th><th scope="col">On the booth (recommended)</th><th scope="col">Amazon Rekognition</th><th scope="col">9Pic API</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Where faces are processed</th><td>On the booth, in the hall</td><td>Outside the UAE (nearest: Mumbai, Frankfurt, Spain, Tel Aviv)</td><td>9Pic's servers; location to confirm with 9Pic</td></tr>
+      <tr><th scope="row">Face data stored</th><td>Vectors in the booth's private storage until "Close event", then zero-filled</td><td>A vector per face in a collection until deleted</td><td>Kept while the gallery is hosted (9Pic FAQ)</td></tr>
+      <tr><th scope="row">Needs internet to search</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th scope="row">Matching cost per wedding</th><td>$0.00</td><td>$3.30</td><td>$65.83</td></tr>
+      <tr><th scope="row">Models and licences</th><td>OpenCV YuNet (MIT) and SFace (Apache-2.0), both allow commercial use</td><td>AWS service terms</td><td>API keys only on the Business plan, $350 a year</td></tr>
+      <tr><th scope="row">Accuracy evidence</th><td>Measured at the live test on your photos</td><td>Mature service; scored at the same test</td><td>Vendor claims 99.7%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What personal data exists, where, and for how long</h3>
+  <div class="scrollx" tabindex="0" role="region" aria-label="Data inventory"><table class="t" id="dataTable"><caption class="sr">Data inventory</caption>
+    <thead><tr><th scope="col">Data</th><th scope="col">Where</th><th scope="col">Deleted</th><th scope="col">Checked by</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Guest's scan image</th><td>Booth memory only, never written to disk</td><td>When the search returns (about 1 to 2 seconds)</td><td>State machine tests: held only on the searching step, 1,000 random event streams</td></tr>
+      <tr><th scope="row">Guest's face template</th><td>Booth memory</td><td>Same moment as the scan</td><td>Same tests; Kotlin and JavaScript agree on every step</td></tr>
+      <tr><th scope="row">Face vectors from the photos</th><td>Booth private storage</td><td>"Close event" in settings: array zero-filled</td><td>Face index test: 0 non-zero values after close</td></tr>
+      <tr><th scope="row">Photos</th><td>Booth, then only picked photos in AWS's UAE region (me-central-1)</td><td>Booth copy at close; cloud copy after 30 days by lifecycle rule</td><td>Model: 1,562 of 3,000 photos picked and uploaded</td></tr>
+      <tr><th scope="row">WhatsApp number or email</th><td>Booth memory until sent</td><td>On delivery or failure; reset clears the field</td><td>Scenario checks "number forgotten after the failure"</td></tr>
+      <tr><th scope="row">Logs</th><td>Booth and cloud</td><td>Kept</td><td>Contain counts and photo ids only: no images, no numbers</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="two">
+    <div>
+      <h3>Consent and notice text</h3>
+      <p class="quote" lang="ar" dir="rtl">نستخدم صورة وجهك للبحث فقط، وتُحذف فور انتهاء البحث</p>
+      <p class="quote">Your face is used only for this search and deleted straight after.</p>
+      <p class="small">For the couple's invitation or a sign at the entrance, so guests who never scan know their faces are matched:</p>
+      <p class="quote" lang="ar" dir="rtl">صور الحفل قابلة للبحث بالوجه عبر جهاز التصوير. لا تُرسل بيانات الوجه خارج القاعة، وتُحذف بنهاية الحفل.</p>
+      <p class="quote">Photos from tonight can be found by face at the photo booth. Face data stays in the hall and is deleted when the event closes.</p>
+    </div>
+    <div>
+      <h3>Strictness and the wrong-photo risk</h3>
+      <p>Relatives look alike, and a wedding is full of them. In the model, at the strict setting, 1.6 of every 100 photos shown are someone else's; at normal, 13.4. Strict is the default, and "Not me? Scan again" is on every results screen. These scores are assumptions; the live test measures the real ones.</p>
+      <h3>Live test protocol (milestone 5)</h3>
+      <ol class="plain">
+        <li>20 consenting staff and family are photographed through the night.</li>
+        <li>Each scans once; the booth logs found, expected and wrong photos per person, and no images.</li>
+        <li>The same photos and scans are scored with Rekognition for comparison.</li>
+        <li>You set the pass bar, for example 90% of expected photos found and at most 1 wrong photo per 100 shown.</li>
+      </ol>
+    </div>
+  </div>
+  <h3>Cloud adapter checks (Rekognition, for the side-by-side)</h3>
+  <ul class="plain" id="rekList"></ul>
+  <p class="small">UAE Federal Decree-Law 45 of 2021 counts facial images as biometric, sensitive personal data. Consent must be provable and can be given electronically, and transfers abroad need an adequate country or one of the Article 23 grounds. Free-zone venues in DIFC or ADGM follow their own laws. This is engineering design, not legal advice.</p>
+</section>
+
+<!-- 5. RUNNING COSTS -->
+<section class="panel" role="tabpanel" id="p-costs" aria-labelledby="tab-costs" hidden>
+  <div class="intro">
+    <h2>Running cost per wedding</h2>
+    <p>From the night's counts and list prices checked on 13 December 2026. WhatsApp charges per delivered message from 1 October 2026, and a business can start a chat only with an approved template, so each guest gets one message with a gallery link, not one message per photo.</p>
+  </div>
+  <div class="two">
+    <form class="card form" id="costForm">
+      <h3>Your numbers</h3>
+      <label>Guests <input type="number" id="cGuests" min="50" max="1000" step="10" value="300"></label>
+      <label>Photos <input type="number" id="cPhotos" min="200" max="10000" step="100" value="3000"></label>
+      <label>Weddings a month <input type="number" id="cMonth" min="1" max="40" step="1" value="5"></label>
+      <button class="btn primary" type="submit">Recalculate</button>
+      <p class="small">Booth use, picks and channel mix follow the night model's assumptions.</p>
+    </form>
+    <div>
+      <table class="t costs" id="costTable"><caption>Per wedding, USD</caption><thead><tr><th scope="col">Item</th><th scope="col">On the booth</th><th scope="col">Rekognition</th><th scope="col">9Pic API</th></tr></thead><tbody></tbody></table>
+      <p class="small" id="costMonth" aria-live="polite"></p>
+    </div>
+  </div>
+  <h3>Line items and sources</h3>
+  <table class="t" id="priceTable"><caption class="sr">Prices used</caption><thead><tr><th scope="col">Price</th><th scope="col">Value</th><th scope="col">Note</th></tr></thead><tbody></tbody></table>
+  <p class="small">Not included: your 5G data plan (about 1.8 GB uploaded per wedding for picked photos), the WhatsApp Business number, and AWS free-tier effects. Prices marked "assumed" were not confirmed for the UAE region.</p>
+</section>
+
+<!-- 6. KIOSK LOCK -->
+<section class="panel" role="tabpanel" id="p-kiosk" aria-labelledby="tab-kiosk" hidden>
+  <div class="intro">
+    <h2>Locked to the booth app</h2>
+    <p>Android's screen pinning is not a kiosk: on three-button navigation, holding Back and Overview unpins the app. Lock task mode has no guest exit, but only apps allowlisted by a device policy controller can use it, so the booth app is set as device owner on a freshly reset screen.</p>
+  </div>
+  <div class="two">
+    <div>
+      <h3>A guest cannot</h3>
+      <ul class="plain">
+        <li>leave the app, open notifications, settings or the home screen;</li>
+        <li>reach event settings without the hidden 3-second corner hold and the PIN;</li>
+        <li>see another guest's photos: every screen resets to Scan after its timeout (45 s on photos, 60 s on send, 10 s on done);</li>
+        <li>get photos by holding up someone's picture: with liveness on, the scan needs a natural blink.</li>
+      </ul>
+      <h3>The app keeps itself running</h3>
+      <ul class="plain">
+        <li>It is the home app, so it starts after a power cut and comes back if it crashes.</li>
+        <li>The screen stays on; system bars stay hidden.</li>
+        <li>A heartbeat every minute reports free storage, the last upload per photographer and the last scan time.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>One-time setup per screen</h3>
+      <ol class="plain">
+        <li>Factory-reset the 32-inch screen; add no Google account.</li>
+        <li>Install the booth app and make it device owner:</li>
+      </ol>
+      <pre class="code" tabindex="0" aria-label="Provisioning commands">adb install zaffa-booth.apk
+adb shell dpm set-device-owner com.example.zaffa.booth/.BoothAdminReceiver</pre>
+      <ol class="plain" start="3">
+        <li>The app allowlists itself for lock task, sets itself as home and turns off the status bar and keyguard.</li>
+        <li>Portrait orientation is locked in the app; the camera permission is granted by the device-owner policy.</li>
+      </ol>
+      <h3>Before each wedding (crew checklist)</h3>
+      <ol class="plain">
+        <li>Swap the logo panel; set event name, date and hall in settings.</li>
+        <li>Router on; each photographer sends one test photo and appears in settings.</li>
+        <li>Light frame on; one staff member scans and finds the test photo.</li>
+        <li>After the last guest: "Close event" deletes the face data.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="small">Not run here: device-owner provisioning needs the physical screen. Some commercial displays ship their own kiosk launcher; it would be turned off so it cannot fight the booth app.</p>
+</section>
+
+<!-- 7. FILES -->
+<section class="panel" role="tabpanel" id="p-files" aria-labelledby="tab-files" hidden>
+  <div class="two">
+    <div>
+      <h2>Files</h2>
+      <ul class="files" id="fileList"></ul>
+    </div>
+    <div>
+      <h2>Measured</h2>
+      <ul class="plain" id="measuredList"></ul>
+      <h2>Not measured</h2>
+      <ul class="plain">
+        <li>Face matching accuracy on real faces: this page has none. Scores come from an assumed model; the live test measures the real ones.</li>
+        <li>Speed of indexing on the 32-inch screen's processor, and the camera's real autofocus and exposure in a hall.</li>
+        <li>Android-specific code: CameraX, ML Kit, OpenCV, the embedded FTP server and lock task were not built or run here (no Android SDK on this machine). The Kotlin core they call was compiled and run.</li>
+        <li>Sending real WhatsApp messages and emails, template approval by Meta, and SES sandbox exit.</li>
+        <li>Liveness against a video replayed on a phone: a blink check stops photos, not videos.</li>
+        <li>Prices marked "assumed" in Running costs.</li>
+      </ul>
+    </div>
+  </div>
+  <h2>How this page works</h2>
+  <p>The booth screen is drawn from the same state machine as the tests (engine/booth.mjs), fed by scripted camera frames. The wedding night, matching scores and costs come from a seeded model. The FTP numbers come from real FTP connections run before this page was built. The Kotlin files under android/ are compiled with kotlinc and fed the same 48,956 state-machine steps and 31,800 camera frames; outputs match. Nothing on this page is sent anywhere.</p>
+</section>
+</main>
+<footer class="foot">Prepared by Santiago</footer>
+<div id="tip" class="tip" role="status" hidden></div>
+</body>
+</html>
