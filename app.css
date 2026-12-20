@@ -96,7 +96,14 @@ main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 40px; }
 
 .pair { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .phone-card { display: flex; flex-direction: column; }
-.phone-card .btn { align-self: center; }
+.show-label { font: 600 .92rem/1.3 var(--display); text-align: center; margin: 0 0 8px; }
+.show-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.show-row .btn { padding: 9px 8px; font-size: .95rem; }
+.show-hint { text-align: center; margin: 6px 0 0; font-size: .8rem; }
+/* The finger of a "Show me" run: a ring on whatever it is about to tap. */
+.tap-cue { outline: 3px solid #4ea1ff !important; outline-offset: 2px; box-shadow: 0 0 0 7px rgba(78, 161, 255, .35) !important; animation: cue .34s ease-out; position: relative; z-index: 2; }
+@keyframes cue { from { box-shadow: 0 0 0 16px rgba(78, 161, 255, 0); } to { box-shadow: 0 0 0 7px rgba(78, 161, 255, .35); } }
+@media (prefers-reduced-motion: reduce) { .tap-cue { animation: none; } }
 
 /* Feed from the cameras */
 .feed-total { margin: 4px 0 8px; font-size: .9rem; color: var(--muted); }
@@ -247,7 +254,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 40px; }
 .ph-action { display: block; width: 100%; border: 0; border-top: 1px solid #e6e1da; background: none; color: #0b7a6b; font-size: 4.1cqw; font-weight: 700; padding: 2.6cqw 0 1.4cqw; cursor: pointer; }
 .ph-caption { font-size: 3.2cqw; color: #5c5650; text-align: center; margin: 0; padding: 2.5cqw 5cqw 4cqw; background: #e8e2d9; }
 .ph-web { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
-.ph-url { background: #efedea; color: #3c3a38; font-size: 3.2cqw; padding: 12.5cqw 4cqw 2.4cqw; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #ddd8d2; }
+.ph-url { position: relative; background: #efedea; color: #3c3a38; font-size: 3.2cqw; padding: 12.5cqw 9cqw 2.4cqw; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #ddd8d2; }
+.ph-back { position: absolute; left: 1.5cqw; bottom: .8cqw; width: 8cqw; height: 7cqw; border: 0; background: none; color: #0b7a6b; font: 700 6.5cqw/1 var(--kiosk); cursor: pointer; }
 .pg { flex: 1; overflow-y: auto; background: var(--k-bg); color: var(--k-text); padding: 5cqw 4cqw 6cqw; scrollbar-width: none; }
 .pg-head { text-align: center; margin-bottom: 4cqw; }
 .pg-event { font: 700 4cqw var(--kiosk); color: var(--k-gold); margin: 0 0 1cqw; }

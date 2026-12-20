@@ -59,7 +59,7 @@
   <div class="side">
     <div class="card try">
       <h2>Try it</h2>
-      <p class="small">Pick a guest and send them to the booth. The screen scans on its own; then tap photos, Next, and choose QR or WhatsApp on the screen.</p>
+      <p class="small">Quickest way: press <b>▶ QR code</b> or <b>▶ WhatsApp</b> under the phone and watch the booth do a whole visit. To try it yourself, pick a guest, press Step up, then tap photos, Next, and the QR code or WhatsApp on the screen.</p>
       <div class="guests" role="radiogroup" aria-label="Guest" id="guestList"></div>
       <div class="row">
         <button class="btn primary" id="stepUp">Step up to the booth</button>
@@ -81,7 +81,12 @@
           <div class="phone-screen" id="phoneScreen" role="region" aria-label="Guest's phone screen"></div>
         </div>
         <p class="sr" id="phoneStatus" role="status"></p>
-        <button class="btn" id="qrBtn" disabled>Phone scans the booth's QR</button>
+        <p class="show-label">Show me how the guest gets their photos:</p>
+        <div class="show-row">
+          <button class="btn primary" id="showQr" aria-describedby="showHint">▶ QR code</button>
+          <button class="btn primary" id="showWa" aria-describedby="showHint">▶ WhatsApp</button>
+        </div>
+        <p class="small show-hint" id="showHint">Plays a full visit on the booth in 10 to 15 seconds. Touch the booth screen to stop.</p>
       </div>
 
       <div class="card feed-card">

@@ -12,6 +12,7 @@ Fictional client: Zaffa Booth, a UAE photo booth company; fictional event of Ham
 - Live photos: the photographers' cameras keep uploading while the page is open; each photo becomes searchable about 2 to 4 seconds after the shutter and is marked "New" on the booth. "Photographer takes a photo of Guest N" shows a late guest finding a photo seconds after it is taken.
 - A theme per event (navy & gold, ivory & rose, emerald & gold), set in staff settings.
 - The guest's phone is shown: the WhatsApp message (one template with a watermarked cover photo and a link) and the gallery page the QR code opens.
+- One-click demos under the phone: "▶ QR code" and "▶ WhatsApp" play a whole visit on the booth (scan, pick three photos, Next, QR or number pad) with a tap ring on each step, and end with the result on the phone. A real touch on the booth screen stops a run. The phone's hint also says what to tap next when someone tries it by hand.
 - The seven technical tabs (night model, FTP intake, matching and privacy, running costs, kiosk, files) were removed; a short "How it works" and "Behind the screen" remain.
 
 ## Files
@@ -29,7 +30,7 @@ Fictional client: Zaffa Booth, a UAE photo booth company; fictional event of Ham
 ## Measured (20 December 2026)
 
 - Engine tests: 162,111 of 162,111 checks in 6 suites. Includes the WhatsApp, QR, wrong-number, failed-send, no-photos, idle, two-people, phone-photo and staff flows; Arabic counts 0 to 2,000; and 1,000 random event streams (160,000 steps) with no case of a scan held outside the search, a number held outside sending, or anything left on the Scan screen.
-- Browser (Chrome via Playwright): every flow above run on the page, also with the CSP from vercel.json; no console errors.
+- Browser (Chrome via Playwright): every flow above run on the page, also with the CSP from vercel.json; no console errors. The one-click runs end on the phone's gallery: WhatsApp in about 16 s, QR in about 8 s; touching the booth stops a run.
 - The QR code on the Send screen, captured from the page, decodes back to the guest's gallery link (OpenCV).
 - axe-core 4.14.1: 0 violations in 32 views (8 screens, light and dark, 1366 and 390 px wide).
 

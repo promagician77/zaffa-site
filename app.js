@@ -367,18 +367,19 @@ function render(prev) {
   if (scr === 'scan' || scr === 'searching') $('#kBar').style.width = `${Math.round((scr === 'searching' ? 1 : S.progress) * 100)}%`;
   if (rendered.screen !== scr) { $('#kioskStatus').textContent = SCREEN_NAMES[scr] || scr; screenNote(scr, prev?.screen); }
   rendered = { screen: scr, sig: sig(S), searching: scr === 'searching' };
-  $('#qrBtn').disabled = !(scr === 'send');
   renderHeld();
+  phoneHint();
 }
 
 // ---------- "Try it" side card ----------
 function note(text) { $('#playNote').textContent = text; }
 function screenNote(scr, from) {
+  if (demo) return; // a "Show me" run narrates itself
   const g = guestLabel(atBooth);
   if (scr === 'searching') note(`Scanned. The booth is searching tonight's photos for ${g}'s face.`);
   else if (scr === 'photos') note(`${g} sees only the photos they are in, newest first. Tap the ones you want, then Next (التالي).`);
   else if (scr === 'nophotos') note(`No photos of ${g} yet. Ask the photographer for one (right), wait a few seconds, then step up again.`);
-  else if (scr === 'send') note('Scan the QR code (tap it, or use the button under the phone), or tap the WhatsApp field to type a number.');
+  else if (scr === 'send') note('Tap the QR code on the booth (that is the guest\'s phone scanning it), or tap the WhatsApp field to type a number.');
   else if (scr === 'done') note(S.channel === 'qr' ? 'The guest\'s phone opened their photos. The booth clears itself in 10 seconds.' : 'One WhatsApp message arrived on the guest\'s phone. Tap View photos there. The booth clears itself in 10 seconds.');
   else if (scr === 'pin') note('Staff only: on the booth this opens by holding the top-left corner for 3 seconds.');
   else if (scr === 'settings') note('Change the theme or the watermark and watch the preview. Back returns to the Scan screen.');
@@ -397,11 +398,14 @@ function setupTry() {
     list.append(h('label', {}, h('input', { type: 'radio', name: 'guest', value: g.id, checked: i === 0, onchange: () => { guestSel = g.id; $('#snapBtn').textContent = `Photographer takes a photo of ${g.label}`; } }),
       h('span', {}, h('b', {}, g.label), h('small', { id: `gc${g.id}` }, ''))));
   });
-  $('#stepUp').addEventListener('click', () => stepUp(false));
-  $('#twoUp').addEventListener('click', () => stepUp(true));
-  $('#staffBtn').addEventListener('click', () => { feedQueue = []; pending = []; dispatch({ type: 'cornerHold' }); });
-  $('#qrBtn').addEventListener('click', () => dispatch({ type: 'qrOpened' }));
-  $('#resetBtn').addEventListener('click', resetAll);
+  $('#stepUp').addEventListener('click', () => { stopDemo(); stepUp(false); });
+  $('#twoUp').addEventListener('click', () => { stopDemo(); stepUp(true); });
+  $('#staffBtn').addEventListener('click', () => { stopDemo(); feedQueue = []; pending = []; dispatch({ type: 'cornerHold' }); });
+  $('#showQr').addEventListener('click', () => showMe('qr'));
+  $('#showWa').addEventListener('click', () => showMe('whatsapp'));
+  // A real touch on the booth screen stops a demo run (the run's own taps are not real touches).
+  $('#kiosk').addEventListener('pointerdown', (e) => { if (e.isTrusted) stopDemo(); });
+  $('#resetBtn').addEventListener('click', () => { stopDemo(); resetAll(); });
   $('#snapBtn').addEventListener('click', () => {
     const p = snap(ev, guestSel, now());
     if (!p) return;
@@ -485,7 +489,7 @@ function renderPhone() {
     view = h('div', { class: 'ph-lock' },
       h('p', { class: 'ph-time', id: 'phClock' }, clock(now())),
       h('p', { class: 'ph-date' }, 'Thursday 7 January'),
-      h('div', { class: 'ph-hint' }, h('p', {}, 'What the guest gets appears here.'), h('p', {}, 'Send some photos from the booth by QR code or WhatsApp.')));
+      h('div', { class: 'ph-hint' }, h('p', {}, 'What the guest gets appears here.'), h('p', { id: 'phHint' }, phoneHintText())));
     status = '';
   } else if (P.view === 'chat') {
     const n = P.photos.length, s = P.snap;
@@ -505,7 +509,9 @@ function renderPhone() {
     const s = P.snap;
     const n = P.photos.length;
     view = h('div', { class: 'ph-web' },
-      h('div', { class: 'ph-url', lang: 'en', dir: 'ltr' }, h('span', { 'aria-hidden': 'true' }, '🔒 '), galleryUrl(P.token).replace('https://', '')),
+      h('div', { class: 'ph-url', lang: 'en', dir: 'ltr' },
+        P.via === 'whatsapp' ? h('button', { class: 'ph-back', 'aria-label': 'Back to the WhatsApp message', onclick: () => { const { open, ...rest } = phone; phone = { ...rest, view: 'chat' }; renderPhone(); } }, '‹') : null,
+        h('span', { 'aria-hidden': 'true' }, '🔒 '), galleryUrl(P.token).replace('https://', '')),
       h('div', { class: 'pg', 'data-theme': s.theme, dir: 'rtl', lang: 'ar' },
         h('div', { class: 'pg-head' },
           h('p', { class: 'pg-event', dir: 'auto' }, s.eventName),
@@ -529,6 +535,80 @@ function toast(text) {
   t.textContent = text; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200);
 }
+
+// ---------- "Show me": a whole visit played on the booth, one click ----------
+let demo = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function stopDemo() {
+  if (!demo) return;
+  demo.stopped = true; demo = null;
+  for (const b of ['#showQr', '#showWa']) $(b).disabled = false;
+  $$('.tap-cue').forEach((el) => el.classList.remove('tap-cue'));
+}
+async function showMe(channel) {
+  stopDemo();
+  const me = demo = { stopped: false };
+  for (const b of ['#showQr', '#showWa']) $(b).disabled = true;
+  const alive = () => { if (me.stopped) throw new Error('stopped'); };
+  const wait = async (ms) => { await sleep(ms); alive(); };
+  const until = async (pred, ms = 9000) => { const t0 = now(); while (!pred()) { if (now() - t0 > ms) throw new Error('timeout'); await wait(60); } };
+  const tap = async (target, hold = 340) => {
+    const el = typeof target === 'string' ? $(target) : target;
+    if (!el) throw new Error('missing');
+    el.classList.add('tap-cue'); await wait(hold); el.classList.remove('tap-cue');
+    el.click(); await wait(120);
+  };
+  try {
+    if (!(S.screen === 'send' && S.selected.length)) {
+      guestSel = 0; $('#guestList input[value="0"]').checked = true; $('#snapBtn').textContent = `Photographer takes a photo of ${GUESTS[0].label}`;
+      stepUp(false);
+      await until(() => S.screen === 'photos' || S.screen === 'nophotos');
+      if (S.screen === 'nophotos') throw new Error('nophotos');
+      note(`The booth found ${photosEn(S.results.length)} of ${GUESTS[0].label}. Picking three…`);
+      await wait(900);
+      for (const el of $$('#kGrid .k-ph').slice(0, 3)) { await tap(el); await wait(200); }
+      note('Three photos picked. Next…');
+      await tap('#kNext');
+      await until(() => S.screen === 'send');
+      await wait(900);
+    }
+    if (channel === 'qr') {
+      note('The guest points their phone camera at the QR code on the booth…');
+      await tap('.k-qr', 900);
+      note('Their photos open on their phone, with your watermark. Tap a photo on the phone to see it large.');
+    } else {
+      if (!S.settings.whatsapp) throw new Error('nowa');
+      note('The guest taps the WhatsApp field and types their number…');
+      await tap('#kPhone');
+      await until(() => S.pad);
+      for (const d of '0501234567') await tap($$('.k-keys .k-key').find((k) => k.querySelector('b')?.textContent === d), 160);
+      await tap('#kSendWa', 450);
+      await until(() => phone.view === 'chat', 6000);
+      note('One WhatsApp message arrives with a watermarked cover photo. Opening "View photos"…');
+      await wait(2600);
+      const a = $('.ph-action'); if (a) await tap(a, 600);
+      note('The link opens all their photos, with your watermark. Tap ‹ on the phone to go back to the message.');
+    }
+  } catch (e) {
+    if (e.message === 'nophotos') note('This event has no photos (it was closed in staff settings). Press "Reset the demo", then try again.');
+    else if (e.message === 'nowa') note('WhatsApp is turned off in staff settings. Turn it on there, or use ▶ QR code.');
+    else if (e.message !== 'stopped') note('The demo stopped part way. Press the button again.');
+  } finally {
+    if (demo === me) stopDemo();
+  }
+}
+
+// What the phone tells someone trying it by hand.
+function phoneHintText() {
+  switch (S.screen) {
+    case 'searching': return 'The booth is finding this guest\'s photos…';
+    case 'photos': return 'On the booth: tap a few photos, then التالي (Next).';
+    case 'send': return 'On the booth: tap the QR code to scan it with this phone, or type a WhatsApp number.';
+    case 'sending': return 'Sending to WhatsApp…';
+    default: return 'Press ▶ QR code or ▶ WhatsApp below and watch the booth do it.';
+  }
+}
+function phoneHint() { const el = $('#phHint'); if (el) { const t = phoneHintText(); if (el.textContent !== t) el.textContent = t; } }
 
 // ---------- Start ----------
 setupTry();
