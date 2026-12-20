@@ -1,5 +1,5 @@
 // Scripted camera feeds: what the face detector would report, frame by frame, for a guest stepping up
-// to the booth. Used by the scenario scripts, the tests, the Kotlin parity vectors and the page's
+// to the booth. Used by the page's "Step up" buttons, the tests and the page's
 // "camera" drawing. 15 frames a second, the rate ML Kit sustains on mid-range Android hardware.
 import { rng } from './rng.mjs';
 
@@ -51,7 +51,7 @@ export function darkThenLight({ t0 = 0, seed = 3, darkMs = 1500, ms = 3600 } = {
   return approach({ t0, seed, ms, blinkAfterMs: 2400 }).map((f) => ({ ...f, lux: f.t - t0 < darkMs ? 0.14 : 0.58 }));
 }
 
-// Random frames for fuzzing the gate (Kotlin parity, property tests).
+// Random frames for fuzzing the gate (tests/run.mjs).
 export function randomFrames(seed, n = 60) {
   const r = rng(seed);
   const frames = [];

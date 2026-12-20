@@ -1,6 +1,8 @@
-// Synthetic "event photos": hall light, bokeh and silhouettes, drawn the same way in the browser
-// (thumbnails on the booth) and in Node (JPEGs uploaded over FTP). No real faces anywhere.
+// Synthetic "event photos": hall light, bokeh and silhouettes, drawn the same way for the booth's
+// thumbnails and the copies on the guest's phone. No real faces anywhere.
 import { rng } from './rng.mjs';
+
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const LIGHTS = [
   ['#2b2016', '#7d5a2e', '#e9c77d'], // warm gold hall
@@ -17,7 +19,7 @@ export function sceneSvg(photo, w = 360, h = 240, opts = {}) {
   const n = photo.people ? photo.people.length : 3;
   const parts = [];
   const gid = `${opts.idPrefix || 'g'}${photo.id}`;
-  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"${opts.slice ? ' preserveAspectRatio="xMidYMid slice"' : ''}${opts.label ? ` role="img" aria-label="${opts.label}"` : ' aria-hidden="true"'}>`);
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"${opts.slice ? ' preserveAspectRatio="xMidYMid slice"' : ''}${opts.label ? ` role="img" aria-label="${esc(opts.label)}"` : ' aria-hidden="true"'}>`);
   parts.push(`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg0}"/><stop offset="1" stop-color="${bg1}"/></linearGradient></defs>`);
   parts.push(`<rect width="${w}" height="${h}" fill="url(#${gid})"/>`);
   for (let i = 0; i < 9; i++) {
@@ -48,7 +50,7 @@ export function sceneSvg(photo, w = 360, h = 240, opts = {}) {
     placed += count;
     if (placed >= n) break;
   }
-  if (opts.stamp) parts.push(`<text x="${w - 8}" y="${h - 8}" text-anchor="end" font-family="sans-serif" font-size="${Math.round(h * 0.035)}" fill="#fff" opacity="0.35">${opts.stamp}</text>`);
+  if (opts.overlay) parts.push(opts.overlay); // e.g. the watermark on delivered copies
   parts.push('</svg>');
   return parts.join('');
 }

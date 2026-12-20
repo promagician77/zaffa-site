@@ -46,7 +46,7 @@ export function selectedAr(n) {
 }
 
 export const foundAr = (n) => (n === 0 ? 'لم نجد صورًا لك بعد' : `وجدنا ${photosAr(n, 'acc')} لك`);
-export const sentAr = (n, channel) => `وصلتك ${photosAr(n)} ${channel === 'email' ? 'على بريدك' : channel === 'qr' ? 'على جوالك' : 'على واتساب'}`;
+export const sentAr = (n, channel) => `وصلتك ${photosAr(n)} ${channel === 'qr' ? 'على جوالك' : 'على واتساب'}`;
 
 // "in N seconds" after خلال (genitive): ثانية واحدة, ثانيتين, ٣ ثوانٍ ... ١٠ ثوانٍ, ١١ ثانية.
 export function secondsAr(n) {
@@ -59,10 +59,22 @@ export function secondsAr(n) {
   }
 }
 
+// "for N days" after لمدة: يوم واحد, يومين, ٧ أيام, ٣٠ يومًا, ١٠٠ يوم.
+export function daysAr(n) {
+  switch (arPlural(n)) {
+    case 'zero': return 'لا أيام';
+    case 'one': return 'يوم واحد';
+    case 'two': return 'يومين';
+    case 'few': return `${toArabicDigits(n)} أيام`;
+    case 'many': return `${toArabicDigits(n)} يومًا`;
+    default: return `${toArabicDigits(n)} يوم`;
+  }
+}
+
 export const photosEn = (n) => `${n} photo${n === 1 ? '' : 's'}`;
 export const secondsEn = (n) => `${n} second${n === 1 ? '' : 's'}`;
 
-// Every string the guest sees, Arabic first with English underneath.
+// Every string the guest sees, Arabic first with English underneath. Delivery is QR code or WhatsApp only.
 export const TEXT = {
   steps: [{ ar: 'المسح', en: 'Scan' }, { ar: 'الصور', en: 'Photos' }, { ar: 'الإرسال', en: 'Send' }],
   scanTitle: { ar: 'انظر إلى الكاميرا', en: 'Look at the camera' },
@@ -75,6 +87,7 @@ export const TEXT = {
   clearAll: { ar: 'إلغاء التحديد', en: 'Clear' },
   swipeMore: { ar: 'اسحب للأعلى لرؤية المزيد', en: 'Swipe up for more' },
   notMe: { ar: 'ليست صوري؟ أعد المسح', en: 'Not me? Scan again' },
+  scanAgain: { ar: 'أعد المسح', en: 'Scan again' },
   next: { ar: 'التالي', en: 'Next' },
   sendTitle: { ar: 'أرسل صورك لنفسك', en: 'Send your photos to yourself' },
   edit: { ar: 'تعديل', en: 'Edit' },
@@ -82,21 +95,25 @@ export const TEXT = {
   qrLine: { ar: 'امسح الرمز بكاميرا جوالك', en: 'Scan with your phone camera to download your photos' },
   or: { ar: 'أو', en: 'or' },
   whatsapp: { ar: 'واتساب', en: 'WhatsApp' },
-  email: { ar: 'البريد الإلكتروني', en: 'Email' },
   send: { ar: 'إرسال', en: 'Send' },
   sending: { ar: 'جاري الإرسال...', en: 'Sending…' },
   sentTitle: { ar: 'تم الإرسال!', en: 'Sent!' },
   checkWhatsApp: { ar: 'تحقق من واتساب', en: 'Check your WhatsApp' },
-  checkEmail: { ar: 'تحقق من بريدك', en: 'Check your email' },
   checkPhone: { ar: 'صورك على جوالك', en: 'Your photos are on your phone' },
   thanks: { ar: 'شكراً لمشاركتنا الفرحة', en: 'Thank you for celebrating with us' },
   startAgain: { ar: 'ابدأ من جديد', en: 'Start again' },
   noPhotosTitle: { ar: 'لم نجد صورًا لك بعد', en: 'No photos of you yet' },
   noPhotosBody: { ar: 'الصور تصل من المصورين طوال الحفل. جرّب مرة أخرى بعد قليل', en: 'Photos arrive from the photographers all night. Try again a little later' },
   badPhone: { ar: 'تحقق من الرقم', en: 'Check the number' },
-  badEmail: { ar: 'تحقق من البريد الإلكتروني', en: 'Check the email address' },
-  didYouMean: { ar: 'هل تقصد', en: 'Did you mean' },
-  gallery: { ar: 'صورك من الحفل', en: 'Your photos from the wedding' },
+  gallery: { ar: 'صورك من الحفل', en: 'Your photos from the event' },
+  newBadge: { ar: 'جديدة', en: 'New' },
+  whatsappNumber: { ar: 'رقم واتساب', en: 'WhatsApp number' },
+  back: { ar: 'رجوع', en: 'Back' },
+  sendFailed: { ar: 'تعذّر الإرسال، جرّب رمز QR', en: 'Could not send. Try the QR code' },
+  saveAll: { ar: 'حفظ الكل', en: 'Save all' },
+  save: { ar: 'حفظ', en: 'Save' },
+  viewPhotos: { ar: 'عرض الصور', en: 'View photos' },
+  tapQr: { ar: 'وجّه كاميرا جوالك نحو الرمز', en: 'Point your phone camera at the code' },
   pinTitle: { ar: 'إعدادات الحفل', en: 'Event settings' },
   pinLocked: { ar: 'تم القفل مؤقتًا', en: 'Locked for a few minutes' },
   hints: {

@@ -36,15 +36,6 @@
           "value": "max-age=63072000"
         }
       ]
-    },
-    {
-      "source": "/files/(.*)",
-      "headers": [
-        {
-          "key": "Content-Disposition",
-          "value": "attachment"
-        }
-      ]
     }
   ]
 }

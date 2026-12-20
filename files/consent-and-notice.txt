@@ -1,9 +1,0 @@
-Scan screen line (Arabic, then English):
-نستخدم صورة وجهك للبحث فقط، وتُحذف فور انتهاء البحث
-Your face is used only for this search and deleted straight after.
-
-Invitation or entrance sign:
-صور الحفل قابلة للبحث بالوجه عبر جهاز التصوير. لا تُرسل بيانات الوجه خارج القاعة، وتُحذف بنهاية الحفل.
-Photos from tonight can be found by face at the photo booth. Face data stays in the hall and is deleted when the event closes.
-
-Engineering text, not legal advice: have it reviewed for UAE Federal Decree-Law 45 of 2021 (and DIFC or ADGM rules for free-zone venues).

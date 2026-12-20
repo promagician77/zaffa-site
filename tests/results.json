@@ -1,0 +1,36 @@
+{
+ "pass": 162111,
+ "total": 162111,
+ "suites": [
+  {
+   "name": "arabic",
+   "pass": 2006,
+   "total": 2006
+  },
+  {
+   "name": "phone",
+   "pass": 12,
+   "total": 12
+  },
+  {
+   "name": "booth flows",
+   "pass": 160028,
+   "total": 160028
+  },
+  {
+   "name": "live event",
+   "pass": 45,
+   "total": 45
+  },
+  {
+   "name": "watermark",
+   "pass": 17,
+   "total": 17
+  },
+  {
+   "name": "delivery",
+   "pass": 3,
+   "total": 3
+  }
+ ]
+}

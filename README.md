@@ -1,25 +1,40 @@
-# Face-scan wedding booth: demo page
+# Face-scan photo booth: demo page (simple version)
 
-Static page. Deploy this folder as it is: `npx vercel deploy --prod` (vercel.json sets no build step, noindex and a strict CSP).
+Static page. Deploy this folder as it is: `npx vercel deploy --prod` (vercel.json sets no build step, noindex and a strict CSP; `.vercelignore` keeps `tests/` and this file off the site).
 
-Fictional client: Zaffa Booth, a UAE wedding booth company; fictional wedding of Hamad & Latifa, 18 December 2026. No real people, faces or brands.
+Fictional client: Zaffa Booth, a UAE photo booth company; fictional event of Hamad & Latifa, 7 January 2027. No real people, faces or brands.
 
-## Measured
+## What changed after the call with the client
 
-- Booth state machine: 12 scripted guests, 34 of 34 checks pass (auto-capture, Arabic-digit numbers, Gulf prefixes, email typo, idle resets, PIN lockout, a held-up phone photo never scanned).
-- Kotlin port (android/src) compiled with kotlinc; agrees with the JavaScript engine on 48,956 state-machine steps, 31,800 camera frames, 3,003 phone numbers, 1,201 Arabic counts, 3,608 FTP uploads and 160 face searches.
-- FTP intake over real connections on localhost: 3,608 uploads (82 dropped transfers, 24 repeat sends, 502 RAW files); all 3,000 photos indexed once. Shared-folder setup: 842 lost, 40 truncated and 11 duplicates indexed.
-- QR round trip 300 of 300; WhatsApp and SES payload checks 0 errors, 2 of 2 negative controls caught.
-- Phone normaliser vs libphonenumber-js: 2,997 of 3,003 agree (differences: inputs with a stray letter, rejected by the booth).
-- Rekognition adapter with aws-sdk-client-mock: scan sent only to SearchFacesByImage, zeroed after, collection deleted on close, UAE region refused.
-- Tests: 6,881 of 6,881 checks in 12 suites.
-- Browser QA (Playwright + axe 4.14.1): 45 of 45 checks, 0 accessibility violations in 38 views, light and dark, 1360 and 390 px.
+- One guest at a time: the booth searches only for the person standing in the frame. The scripted "cousin / close family" guests and the wedding-night model are gone; the page has three neutral guests.
+- Email removed everywhere (screens, state machine, text, delivery code). Delivery is QR code or WhatsApp.
+- Watermark on every delivered copy: brand text, event name and date, left or right corner, set in staff settings with a live preview.
+- Live photos: the photographers' cameras keep uploading while the page is open; each photo becomes searchable about 2 to 4 seconds after the shutter and is marked "New" on the booth. "Photographer takes a photo of Guest N" shows a late guest finding a photo seconds after it is taken.
+- A theme per event (navy & gold, ivory & rose, emerald & gold), set in staff settings.
+- The guest's phone is shown: the WhatsApp message (one template with a watermarked cover photo and a link) and the gallery page the QR code opens.
+- The seven technical tabs (night model, FTP intake, matching and privacy, running costs, kiosk, files) were removed; a short "How it works" and "Behind the screen" remain.
+
+## Files
+
+- `index.html`, `app.js`, `app.css`: the page.
+- `engine/booth.mjs`: the four screens as one pure state machine (scan, photos, send with number pad, done, PIN, settings).
+- `engine/capture.mjs`, `engine/feed.mjs`: auto-capture gate (one face in the oval, steady, blink) and scripted camera frames.
+- `engine/event.mjs`: the live event (photos arriving from three cameras, search for one guest).
+- `engine/watermark.mjs`: watermark layout, the same proportions the Android app draws on the 2048-pixel delivery copy.
+- `engine/delivery.mjs`: gallery token, WhatsApp template payload and checks.
+- `engine/arabic.mjs`, `engine/phone.mjs`: Arabic text and counting grammar; UAE and Gulf WhatsApp numbers.
+- `engine/ingest.mjs`, `engine/faceindex.mjs`: FTP intake rules and on-booth face index (unchanged; not used by the page).
+- `tests/run.mjs`: engine tests, `node tests/run.mjs`.
+
+## Measured (20 December 2026)
+
+- Engine tests: 162,111 of 162,111 checks in 6 suites. Includes the WhatsApp, QR, wrong-number, failed-send, no-photos, idle, two-people, phone-photo and staff flows; Arabic counts 0 to 2,000; and 1,000 random event streams (160,000 steps) with no case of a scan held outside the search, a number held outside sending, or anything left on the Scan screen.
+- Browser (Chrome via Playwright): every flow above run on the page, also with the CSP from vercel.json; no console errors.
+- The QR code on the Send screen, captured from the page, decodes back to the guest's gallery link (OpenCV).
+- axe-core 4.14.1: 0 violations in 32 views (8 screens, light and dark, 1366 and 390 px wide).
 
 ## Not measured
 
-- Face matching accuracy on real faces (no real faces were used); the night model's scores are assumptions.
-- Indexing speed on the 32-inch screen's processor; camera exposure and focus in a hall.
-- Android-only code (CameraX, ML Kit, OpenCV, the embedded FTP server, lock task): not built here, no Android SDK on this machine.
-- Real WhatsApp sends, Meta template approval, SES sending.
-- Liveness against a video replayed on a phone.
-- Prices marked "assumed" (S3 and data-out rates for the UAE region).
+- Face matching on real faces (the photos are drawings and the search is exact by design); indexing speed on the 32-inch screen.
+- Android-only parts: CameraX, ML Kit, the embedded FTP server, lock task, Canvas watermarking.
+- Real WhatsApp sends and Meta template approval.
